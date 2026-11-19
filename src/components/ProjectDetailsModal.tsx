@@ -8,8 +8,6 @@ import {
   ShieldAlert, 
   Lightbulb, 
   Layers, 
-  ArrowRight, 
-  CheckCircle2, 
   Workflow 
 } from 'lucide-react';
 import { GithubIcon } from './SocialIcons';

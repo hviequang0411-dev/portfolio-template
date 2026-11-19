@@ -1,43 +1,28 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Award, CheckCircle, Clock, ExternalLink } from 'lucide-react';
+import { DatabaseStatusBadge } from '../components/DatabaseStatusBadge';
+import { FALLBACK_CERTIFICATIONS } from '../data/portfolioFallbackData';
+import { getCertifications, type DataSource } from '../services/portfolioApi';
 import type { Certification } from '../types';
 import { motion } from 'framer-motion';
 
 
 export const Certifications: React.FC = () => {
-  const certifications: Certification[] = [
-    {
-      id: 'java-core',
-      title: 'Java Programming Masterclass',
-      issuer: 'Udemy Academic Program',
-      date: 'Dec 2023',
-      status: 'active',
-      credentialUrl: 'https://udemy.com/certificate/placeholder-java'
-    },
-    {
-      id: 'spring-boot',
-      title: 'Spring Framework & Spring Boot Developer',
-      issuer: 'Baeldung Enterprise Academy',
-      date: 'Jul 2024',
-      status: 'active',
-      credentialUrl: 'https://baeldung.com/certificate/placeholder-spring'
-    },
-    {
-      id: 'sql',
-      title: 'SQL (Advanced) Certification',
-      issuer: 'HackerRank Testing Center',
-      date: 'Apr 2024',
-      status: 'active',
-      credentialUrl: 'https://hackerrank.com/certificates/placeholder-sql'
-    },
-    {
-      id: 'toeic',
-      title: 'TOEIC Listening & Reading Standard Test',
-      issuer: 'IIG Vietnam Testing (Target Goal)',
-      date: 'Upcoming (Q3 2026)',
-      status: 'upcoming'
-    }
-  ];
+  const [certifications, setCertifications] = useState<Certification[]>(FALLBACK_CERTIFICATIONS);
+  const [dataSource, setDataSource] = useState<DataSource>('fallback');
+
+  useEffect(() => {
+    let mounted = true;
+    getCertifications().then(({ data, source }) => {
+      if (mounted) {
+        setCertifications(data);
+        setDataSource(source);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const getCertStyling = (id: string) => {
     switch (id) {
@@ -77,9 +62,12 @@ export const Certifications: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 space-y-16">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
-          Credentials & Training
-        </span>
+        <div className="flex flex-col items-center gap-2">
+          <DatabaseStatusBadge source={dataSource} />
+          <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
+            Credentials & Training
+          </span>
+        </div>
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

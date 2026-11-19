@@ -1,36 +1,29 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { SkillBar } from '../components/SkillBar';
+import { DatabaseStatusBadge } from '../components/DatabaseStatusBadge';
+import { FALLBACK_SKILLS } from '../data/portfolioFallbackData';
+import { getSkills, type DataSource } from '../services/portfolioApi';
 import type { Skill } from '../types';
 import { Code2, Server, Database, Hammer } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 
 export const Skills: React.FC = () => {
-  const skillsList: Skill[] = [
-    // Backend
-    { name: 'Java Core (OOP, Stream API, Concurrency)', level: 92, category: 'backend' },
-    { name: 'Spring Boot 3 & Microservices', level: 88, category: 'backend' },
-    { name: 'Transactional Outbox & Event Architecture', level: 82, category: 'backend' },
-    { name: 'Spring Security & JWT Stateless Auth', level: 85, category: 'backend' },
-    
-    // Frontend
-    { name: 'React 19 (Hooks, Router v7, Context)', level: 82, category: 'frontend' },
-    { name: 'TypeScript', level: 80, category: 'frontend' },
-    { name: 'Tailwind CSS v4 & Responsive UI', level: 88, category: 'frontend' },
-    { name: 'Modern JavaScript (ES6+)', level: 85, category: 'frontend' },
-    
-    // Database
-    { name: 'PostgreSQL & MySQL', level: 88, category: 'database' },
-    { name: 'Spring Data JPA & Hibernate ORM', level: 85, category: 'database' },
-    { name: 'SQL Server', level: 82, category: 'database' },
-    { name: 'Database Normalization & Query Tuning', level: 80, category: 'database' },
-    
-    // Tools
-    { name: 'Docker & Docker Compose', level: 82, category: 'tool' },
-    { name: 'Git & GitHub Collaboration', level: 88, category: 'tool' },
-    { name: 'Postman (API Testing & Mocking)', level: 90, category: 'tool' },
-    { name: 'Maven & Gradle Build Systems', level: 85, category: 'tool' },
-  ];
+  const [skillsList, setSkillsList] = useState<Skill[]>(FALLBACK_SKILLS);
+  const [dataSource, setDataSource] = useState<DataSource>('fallback');
+
+  useEffect(() => {
+    let mounted = true;
+    getSkills().then(({ data, source }) => {
+      if (mounted) {
+        setSkillsList(data);
+        setDataSource(source);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const categories = [
     {
@@ -71,9 +64,12 @@ export const Skills: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 space-y-16">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
-          Skills & Proficiencies
-        </span>
+        <div className="flex flex-col items-center gap-2">
+          <DatabaseStatusBadge source={dataSource} />
+          <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
+            Skills & Proficiencies
+          </span>
+        </div>
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

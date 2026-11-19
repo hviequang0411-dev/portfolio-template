@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Mail, Phone, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import { GithubIcon, LinkedinIcon, FacebookIcon } from '../components/SocialIcons';
+import { DatabaseStatusBadge } from '../components/DatabaseStatusBadge';
+import { checkDatabaseHealth, sendContactMessage, type DataSource } from '../services/portfolioApi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '../components/Button';
 
@@ -30,6 +32,20 @@ export const Contact: React.FC = () => {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [dataSource, setDataSource] = useState<DataSource>('fallback');
+  const [savedSource, setSavedSource] = useState<DataSource>('fallback');
+
+  useEffect(() => {
+    let mounted = true;
+    checkDatabaseHealth().then((health) => {
+      if (mounted) {
+        setDataSource(health.connected ? 'mysql' : 'fallback');
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const contactDetails = [
     { 
@@ -103,16 +119,18 @@ export const Contact: React.FC = () => {
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validate()) return;
 
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
-    // Mock API call to submit form
-    setTimeout(() => {
-      setIsSubmitting(false);
+    const result = await sendContactMessage(formData);
+    setIsSubmitting(false);
+    if (result.ok) {
+      setSavedSource(result.source);
+      setDataSource(result.source);
       setSubmitStatus('success');
       setFormData({
         name: '',
@@ -120,16 +138,21 @@ export const Contact: React.FC = () => {
         subject: '',
         message: '',
       });
-    }, 1500);
+    } else {
+      setSubmitStatus('error');
+    }
   };
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 space-y-16">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
-          Get in Touch
-        </span>
+        <div className="flex flex-col items-center gap-2">
+          <DatabaseStatusBadge source={dataSource} />
+          <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
+            Get in Touch
+          </span>
+        </div>
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -301,10 +324,14 @@ export const Contact: React.FC = () => {
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
-                  className="flex items-center gap-2.5 p-4 rounded-xl bg-emerald-55/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/50 text-sm font-medium"
+                  className="flex items-center gap-2.5 p-4 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25 text-sm font-medium"
                 >
                   <CheckCircle2 className="h-5 w-5 flex-shrink-0" />
-                  <span>Your message has been sent successfully! I will get back to you shortly.</span>
+                  <span>
+                    {savedSource === 'mysql'
+                      ? 'Message saved directly to MySQL (portfolio_db.contact_messages)! I will get back to you shortly.'
+                      : 'Message queued locally (MySQL backend offline). Feel free to reach me directly via email as well!'}
+                  </span>
                 </motion.div>
               )}
             </AnimatePresence>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Briefcase, 
   Users, 
@@ -11,116 +11,31 @@ import {
   BookOpen, 
   Layers 
 } from 'lucide-react';
+import { DatabaseStatusBadge } from '../components/DatabaseStatusBadge';
+import { FALLBACK_EXPERIENCES, FALLBACK_EDUCATIONS } from '../data/portfolioFallbackData';
+import { getExperiences, type DataSource } from '../services/portfolioApi';
 import type { Experience as ExperienceType, EducationItem } from '../types';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 
 export const Experience: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'all' | 'experience' | 'education'>('all');
+  const [experiences, setExperiences] = useState<ExperienceType[]>(FALLBACK_EXPERIENCES);
+  const [educationHistory, setEducationHistory] = useState<EducationItem[]>(FALLBACK_EDUCATIONS);
+  const [dataSource, setDataSource] = useState<DataSource>('fallback');
 
-  const experiences: ExperienceType[] = [
-    {
-      id: 'backend-team-lead',
-      role: 'Lead Backend Developer',
-      company: 'Hospital Appointment Booking System (OPCBS Capstone)',
-      location: 'Hanoi, Vietnam',
-      duration: 'Mar 2024 - Jun 2024',
-      type: 'team',
-      technologies: ['Java 21', 'Spring Boot 3', 'Microservices', 'PostgreSQL', 'Docker', 'JWT', 'Outbox Pattern'],
-      highlights: [
-        'Achieved top 5% project defense score (9.4/10) praised for clean layered architecture and resilience.',
-        'Guaranteed zero transactional message loss between booking & notification services via Outbox Pattern.'
-      ],
-      description: [
-        'Spearheaded the backend architecture for an enterprise healthcare booking platform in a 4-member agile team.',
-        'Structured microservices boundaries (Auth Service, Doctor Schedule Service, Appointment Booking Service) behind an API Gateway.',
-        'Implemented the Transactional Outbox pattern with database event polling, ensuring eventual consistency without distributed 2PC locks.',
-        'Designed normalized PostgreSQL 3NF schemas with index optimization, lowering schedule query latency by 40%.',
-        'Led Git branching, code reviews, and managed Docker Compose setup for localized multi-container testing.'
-      ],
-    },
-    {
-      id: 'academic-internship',
-      role: 'Java Backend Developer (Coursework Internship)',
-      company: 'Enterprise Recruitment & Interview Management System',
-      location: 'Hanoi, Vietnam',
-      duration: 'Sep 2023 - Jan 2024',
-      type: 'internship',
-      technologies: ['Java 17', 'Spring Boot', 'Spring Security', 'JWT', 'SQL Server', 'RESTful API', 'Postman'],
-      highlights: [
-        'Engineered 25+ production-grade REST APIs supporting recruiter, candidate, and interviewer workflows.',
-        'Secured application with stateless JWT filters and method-level security annotations (@PreAuthorize).'
-      ],
-      description: [
-        'Built a centralized interview scheduling and candidate tracking portal for technical hiring teams.',
-        'Implemented role-based authorization ensuring interview questions and evaluations remain confidential until review stages.',
-        'Wrote complex SQL Server queries, stored procedures, and JPA criteria specifications for multi-criteria candidate filtering.',
-        'Authored comprehensive Postman API test collections and automated request validation logic.'
-      ],
-    },
-    {
-      id: 'academic-labs',
-      role: 'Software Engineering Academic Labs & Research',
-      company: 'University Computer Science Department',
-      location: 'Hanoi, Vietnam',
-      duration: 'Sep 2022 - Present',
-      type: 'academic',
-      technologies: ['Java Core', 'OOP & Design Patterns', 'Multithreading', 'Data Structures', 'JDBC', 'MySQL'],
-      highlights: [
-        'Consistently earned Excellent marks across Core Java, Database Systems, and Software Architecture labs.',
-        'Built high-concurrency simulation utilities applying Java threads, locks, and ConcurrentHashMap.'
-      ],
-      description: [
-        'Deep-dived into Core Java internals: Memory management, Garbage Collection algorithms, Stream API, and Generics.',
-        'Implemented classic GoF Design Patterns (Factory, Singleton, Observer, Strategy, Builder) in real-world scenarios.',
-        'Configured JDBC connection pooling, Hibernate ORM caching strategies, and transaction boundary management.',
-        'Practiced unit and integration testing with JUnit 5 and Mockito to verify service layer resilience.'
-      ],
-    },
-    {
-      id: 'freelance-exp',
-      role: 'Frontend & Full-Stack Developer',
-      company: 'Freelance & Startup Collaborations',
-      location: 'Remote',
-      duration: 'Jan 2024 - Present',
-      type: 'freelance',
-      technologies: ['React 19', 'TypeScript', 'Tailwind CSS', 'Vite', 'REST Integration', 'Vercel'],
-      highlights: [
-        'Delivered responsive portfolios and business landing pages with Google Lighthouse performance scores > 95/100.',
-        'Created modular, reusable UI component systems with dark/light theme switching.'
-      ],
-      description: [
-        'Developed interactive, responsive client web applications with dynamic routing and state management.',
-        'Bridged client-side interfaces with backend RESTful endpoints and serverless webhooks.',
-        'Optimized bundle size, asset loading, and typography for seamless mobile and desktop cross-device rendering.'
-      ],
-    }
-  ];
-
-  const educationHistory: EducationItem[] = [
-    {
-      id: 'bachelor-degree',
-      degree: 'Bachelor of Software Engineering (Final-Year Student)',
-      institution: 'University of Engineering and Technology / FPT University',
-      location: 'Hanoi, Vietnam',
-      duration: '2022 - 2026 (Expected Graduation)',
-      gpa: '3.4 / 4.0 (Very Good Academic Standing)',
-      honors: 'Top 10% Academic Semester Honors',
-      keyCourses: [
-        'Software Architecture & Design Patterns',
-        'Data Structures & Algorithms',
-        'Relational Database Management Systems (RDBMS)',
-        'Object-Oriented Analysis & Design (OOAD)',
-        'Distributed Systems & Microservices',
-        'Computer Networks & Network Security',
-        'Operating Systems & Concurrent Programming'
-      ],
-      achievements: [
-        'Maintained high academic standing with major focus on backend enterprise systems and distributed architectures.',
-        'Active participant in University Coding Contests, Hackathons, and Technical Developer Workshops.',
-        'Selected as Team Lead across multiple core software project courses for agile coordination and code quality.'
-      ]
-    }
-  ];
+  useEffect(() => {
+    let mounted = true;
+    getExperiences().then(({ experiences: expData, educations: eduData, source }) => {
+      if (mounted) {
+        setExperiences(expData);
+        setEducationHistory(eduData);
+        setDataSource(source);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   const getTypeStyling = (type: string) => {
     switch (type) {
@@ -192,9 +107,12 @@ export const Experience: React.FC = () => {
     <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 space-y-16">
       {/* Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
-          Career Journey & Background
-        </span>
+        <div className="flex flex-col items-center gap-2">
+          <DatabaseStatusBadge source={dataSource} />
+          <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
+            Career Journey & Background
+          </span>
+        </div>
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

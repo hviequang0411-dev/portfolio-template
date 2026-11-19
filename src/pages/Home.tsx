@@ -13,11 +13,16 @@ import {
   Zap, 
   CheckCircle2, 
   Sparkles, 
-  ExternalLink 
+  ExternalLink,
+  Terminal,
+  RefreshCw,
+  Monitor,
+  Activity
 } from 'lucide-react';
 import { motion, useInView } from 'framer-motion';
 import { Button } from '../components/Button';
 import { ResumeModal } from '../components/ResumeModal';
+import { checkDatabaseHealth } from '../services/portfolioApi';
 
 // Local counter component that animates up to target
 const AnimatedNumber: React.FC<{ value: number; suffix?: string; colorClass?: string }> = ({ 
@@ -62,6 +67,47 @@ const AnimatedNumber: React.FC<{ value: number; suffix?: string; colorClass?: st
 export const Home: React.FC = () => {
   const navigate = useNavigate();
   const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const [heroTab, setHeroTab] = useState<'workspace' | 'telemetry'>('workspace');
+  const [isPinging, setIsPinging] = useState(false);
+  const [dbHealth, setDbHealth] = useState<{
+    checked: boolean;
+    connected: boolean;
+    database: string;
+    latencyMs?: number;
+  }>({
+    checked: false,
+    connected: false,
+    database: 'MySQL 8.0 (Ready)',
+  });
+
+  useEffect(() => {
+    let mounted = true;
+    checkDatabaseHealth().then((res) => {
+      if (mounted) {
+        setDbHealth({
+          checked: true,
+          connected: res.connected,
+          database: res.database,
+          latencyMs: res.latencyMs,
+        });
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const handleTestMySQL = async () => {
+    setIsPinging(true);
+    const res = await checkDatabaseHealth();
+    setDbHealth({
+      checked: true,
+      connected: res.connected,
+      database: res.database,
+      latencyMs: res.latencyMs,
+    });
+    setIsPinging(false);
+  };
 
   const handleDownloadCV = () => {
     setIsResumeOpen(true);
@@ -179,7 +225,7 @@ export const Home: React.FC = () => {
 
             {/* Description */}
             <p className="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-xl">
-              Final-year Software Engineering student dedicated to building scalable <strong className="text-zinc-900 dark:text-white font-medium">Spring Boot microservices</strong>, transactional outbox architectures, and responsive full-stack applications.
+              Final-year Software Engineering student dedicated to building scalable <strong className="text-zinc-900 dark:text-white font-medium">Spring Boot microservices</strong>, normalized <strong className="text-zinc-900 dark:text-white font-medium">MySQL 8.0</strong> databases, transactional outbox architectures, and responsive <strong className="text-zinc-900 dark:text-white font-medium">React 19</strong> apps.
             </p>
 
             {/* CTA Buttons */}
@@ -202,43 +248,183 @@ export const Home: React.FC = () => {
                 View & Print CV
               </Button>
             </div>
+
+            {/* Quick Architecture Highlight Bar */}
+            <div className="pt-2 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-mono text-zinc-500 dark:text-zinc-400">
+              <span className="inline-flex items-center gap-1.5">
+                <Server className="h-3.5 w-3.5 text-orange-500" />
+                <span>Spring Boot 3 REST API</span>
+              </span>
+              <span className="text-zinc-300 dark:text-zinc-700">•</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Database className="h-3.5 w-3.5 text-cyan-500" />
+                <span>MySQL 8.0 Normalized DB</span>
+              </span>
+              <span className="text-zinc-300 dark:text-zinc-700">•</span>
+              <span className="inline-flex items-center gap-1.5">
+                <Cpu className="h-3.5 w-3.5 text-emerald-500" />
+                <span>Docker Containerized</span>
+              </span>
+            </div>
           </motion.div>
 
-          {/* Visual Developer Showcase Card */}
+          {/* Interactive Dual-Mode Developer & Architecture Showcase Card */}
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.6, delay: 0.15 }}
-            className="flex-1 w-full max-w-md lg:max-w-lg flex justify-center items-center"
+            className="flex-1 w-full max-w-md lg:max-w-xl flex justify-center items-center"
           >
             <div className="relative w-full">
               {/* Decorative Vibrant Ambient Background Aura */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-orange-500/30 via-amber-500/30 to-cyan-500/20 rounded-3xl blur-xl opacity-60 -z-10" />
+              <div className="absolute -inset-1.5 bg-gradient-to-r from-orange-500/35 via-amber-500/25 to-cyan-500/25 rounded-3xl blur-xl opacity-65 -z-10" />
 
               {/* Glass Container */}
-              <div className="relative rounded-3xl bg-zinc-950/90 border border-orange-500/25 shadow-2xl overflow-hidden backdrop-blur-xl group">
-                {/* Visual Avatar Banner */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-900">
-                  <img
-                    src="/images/developer-avatar.jpg"
-                    alt="Hoang Viet Quang - Java Backend & Full-Stack Developer"
-                    className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
-                    loading="eager"
-                  />
-                  {/* Subtle Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent" />
-
-                  {/* Floating Top Badge */}
-                  <div className="absolute top-4 right-4 flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/80 backdrop-blur-md border border-emerald-500/30 shadow-lg text-emerald-400 text-xs font-mono font-semibold">
-                    <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>Active for Hire</span>
+              <div className="relative rounded-3xl bg-zinc-950/95 border border-orange-500/25 shadow-2xl overflow-hidden backdrop-blur-xl group">
+                {/* Sleek Segmented Header Bar */}
+                <div className="px-4 py-2.5 bg-zinc-900/95 border-b border-zinc-800/90 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-red-400/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-amber-400/90" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400/90" />
                   </div>
 
-                  {/* Floating Stack Tag Top Left */}
-                  <div className="absolute top-4 left-4 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/80 backdrop-blur-md border border-orange-500/30 shadow-lg text-orange-400 text-xs font-mono font-semibold">
-                    <span>Java 21 • Spring Boot 3</span>
+                  {/* 2-Tab Mode Switcher */}
+                  <div className="inline-flex p-0.5 rounded-lg bg-zinc-950 border border-zinc-800">
+                    <button
+                      type="button"
+                      onClick={() => setHeroTab('workspace')}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition-all ${
+                        heroTab === 'workspace'
+                          ? 'bg-orange-500/20 text-orange-400 border border-orange-500/30 shadow-sm'
+                          : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+                      }`}
+                    >
+                      <Monitor className="h-3 w-3" />
+                      <span>Workspace Visual</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroTab('telemetry')}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono font-semibold transition-all ${
+                        heroTab === 'telemetry'
+                          ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 shadow-sm'
+                          : 'text-zinc-400 hover:text-zinc-200 border border-transparent'
+                      }`}
+                    >
+                      <Terminal className="h-3 w-3" />
+                      <span>MySQL Telemetry</span>
+                    </button>
                   </div>
                 </div>
+
+                {/* Tab Content Area (4:3 Aspect) */}
+                {heroTab === 'workspace' ? (
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-zinc-900">
+                    <img
+                      src="/images/hero-developer-workspace.jpg"
+                      onError={(e) => {
+                        e.currentTarget.onerror = null;
+                        e.currentTarget.src = '/images/opcbs-preview.jpg';
+                      }}
+                      alt="Hoang Viet Quang - 3D Isometric Backend Developer Workspace"
+                      className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 ease-out"
+                      loading="eager"
+                    />
+                    {/* Subtle Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/20 to-transparent pointer-events-none" />
+
+                    {/* Floating Stack Tag Top Left */}
+                    <div className="absolute top-3.5 left-3.5 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-zinc-900/85 backdrop-blur-md border border-orange-500/30 shadow-lg text-orange-400 text-[11px] font-mono font-semibold">
+                      <span>Java 21 • Spring Boot 3</span>
+                    </div>
+
+                    {/* Floating Top Right Status Badge */}
+                    <div className="absolute top-3.5 right-3.5 flex items-center gap-2 px-3 py-1.5 rounded-full bg-zinc-900/85 backdrop-blur-md border border-emerald-500/30 shadow-lg text-emerald-400 text-[11px] font-mono font-semibold">
+                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span>Active for Hire</span>
+                    </div>
+
+                    {/* Bottom Overlay Pill */}
+                    <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-950/85 backdrop-blur-md border border-cyan-500/30 text-[11px] font-mono text-cyan-300 shadow-lg">
+                        <Database className="h-3.5 w-3.5 text-cyan-400" />
+                        <span>MySQL 8.0 • PostgreSQL • Docker Compose</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setHeroTab('telemetry')}
+                        className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-700 text-[11px] font-mono text-zinc-200 transition-colors"
+                      >
+                        <Activity className="h-3 w-3 text-emerald-400" />
+                        <span>Inspect DB</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="relative aspect-[4/3] w-full bg-[#090b10] p-4 sm:p-5 flex flex-col justify-between overflow-y-auto font-mono text-xs">
+                    {/* Datasource Header */}
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-zinc-800/80">
+                        <div className="flex items-center gap-2">
+                          <span className={`h-2.5 w-2.5 rounded-full ${dbHealth.connected ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'}`} />
+                          <span className="text-zinc-200 font-semibold">
+                            {dbHealth.connected ? 'HikariCP Pool Connected' : 'Local Snapshot Mode (DB Ready)'}
+                          </span>
+                        </div>
+                        {dbHealth.latencyMs !== undefined && (
+                          <span className="text-[11px] px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                            {dbHealth.latencyMs}ms ping
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="p-2.5 rounded-xl bg-zinc-900/90 border border-zinc-800 text-[11px] text-cyan-300 break-all">
+                        <span className="text-zinc-500 select-none">jdbc: </span>
+                        mysql://localhost:3306/portfolio_db
+                      </div>
+
+                      {/* Tables Badge List */}
+                      <div className="space-y-1.5">
+                        <span className="text-[10px] uppercase tracking-wider text-zinc-500 block">
+                          MySQL 8.0 Normalized Tables
+                        </span>
+                        <div className="flex flex-wrap gap-1.5">
+                          <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 text-[10px]">projects (4)</span>
+                          <span className="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/20 text-[10px]">skills (16)</span>
+                          <span className="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[10px]">experiences (4)</span>
+                          <span className="px-2 py-0.5 rounded bg-violet-500/10 text-violet-300 border border-violet-500/20 text-[10px]">certifications (4)</span>
+                          <span className="px-2 py-0.5 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20 text-[10px]">contact_messages</span>
+                        </div>
+                      </div>
+
+                      {/* Live Spring Boot Code Snippet */}
+                      <div className="p-3 rounded-xl bg-zinc-950 border border-zinc-800/90 text-[11px] leading-relaxed text-zinc-300 space-y-0.5">
+                        <div><span className="text-amber-400">@GetMapping</span>(<span className="text-emerald-400">"/api/projects"</span>)</div>
+                        <div><span className="text-orange-400">public</span> List&lt;Project&gt; <span className="text-cyan-300">getProjects</span>() {'{'}</div>
+                        <div className="pl-3 text-zinc-400"><span className="text-orange-400">return</span> jdbcTemplate.query(SQL_PROJECTS);</div>
+                        <div>{'}'}</div>
+                        <div className="pt-1"><span className="text-amber-400">@PostMapping</span>(<span className="text-emerald-400">"/api/contact"</span>) <span className="text-zinc-500">// Persists to MySQL</span></div>
+                      </div>
+                    </div>
+
+                    {/* Footer Action */}
+                    <div className="pt-3 flex items-center justify-between gap-2">
+                      <span className="text-[10px] text-zinc-500 truncate">
+                        {dbHealth.database}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleTestMySQL}
+                        disabled={isPinging}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-[11px] font-semibold transition-colors disabled:opacity-60"
+                      >
+                        <RefreshCw className={`h-3 w-3 ${isPinging ? 'animate-spin' : ''}`} />
+                        <span>{isPinging ? 'Testing...' : 'Test MySQL Connection'}</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Profile Meta Info Bar */}
                 <div className="p-5 sm:p-6 space-y-4">
@@ -261,11 +447,11 @@ export const Home: React.FC = () => {
                     <span className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                       Spring Boot Microservices
                     </span>
+                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
+                      MySQL 8.0 & PostgreSQL
+                    </span>
                     <span className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-300 border border-amber-500/20">
                       Transactional Outbox
-                    </span>
-                    <span className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-                      PostgreSQL
                     </span>
                     <span className="text-[11px] font-mono px-2.5 py-1 rounded-md bg-violet-500/10 text-violet-300 border border-violet-500/20">
                       React 19 & TypeScript
