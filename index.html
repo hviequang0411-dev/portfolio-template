@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="dark" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -26,15 +26,15 @@
     <meta property="twitter:description" content="Portfolio website of Hoang Viet Quang, a final-year Software Engineering student specialized in Java, Spring Boot, SQL, and React. Looking for Intern and Fresher roles." />
     <meta property="twitter:image" content="https://hoangvietquang.vercel.app/og-image.png" />
 
-    <!-- Instant Theme Initializer (Prevents FOUC) -->
+    <!-- Instant Theme Initializer (Defaults to Warm Graphite Dark Editorial Theme) -->
     <script>
       (function() {
         try {
           const savedTheme = localStorage.getItem('theme');
-          const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          const isDark = savedTheme === 'dark' || (!savedTheme && systemPrefersDark);
-          if (isDark) {
+          const isLight = savedTheme === 'light';
+          if (!isLight) {
             document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
             document.documentElement.setAttribute('data-theme', 'dark');
             document.documentElement.style.colorScheme = 'dark';
           } else {
@@ -52,4 +52,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
