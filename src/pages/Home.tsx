@@ -392,7 +392,7 @@ export const Home: React.FC = () => {
                             Normalized Schema Tables
                           </span>
                           <span className="text-[11px] text-[#EAE5DA]">
-                            projects • skills • experiences • educations • certifications • contact_messages
+                            projects • skills • experiences • educations • certifications • timeline_items • contact_messages
                           </span>
                         </div>
                       </div>

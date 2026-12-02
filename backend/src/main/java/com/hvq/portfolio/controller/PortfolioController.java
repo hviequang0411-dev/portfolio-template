@@ -148,6 +148,37 @@ public class PortfolioController {
         return ResponseEntity.ok(certs);
     }
 
+    @GetMapping("/timeline")
+    public ResponseEntity<List<Map<String, Object>>> getTimeline() {
+        String sql = """
+                SELECT id, title, subtitle, period_date, description, type
+                FROM timeline_items
+                ORDER BY display_order ASC
+                """;
+        List<Map<String, Object>> items = jdbcTemplate.query(sql, (rs, rowNum) -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("id", rs.getString("id"));
+            item.put("title", rs.getString("title"));
+            item.put("subtitle", rs.getString("subtitle"));
+            item.put("date", rs.getString("period_date"));
+            item.put("description", rs.getString("description"));
+            item.put("type", rs.getString("type"));
+            return item;
+        });
+        return ResponseEntity.ok(items);
+    }
+
+    @GetMapping("/resume")
+    public ResponseEntity<Map<String, Object>> getResume() {
+        Map<String, Object> resume = new LinkedHashMap<>();
+        resume.put("projects", getProjects().getBody());
+        resume.put("skills", getSkills().getBody());
+        resume.put("experiences", getExperiences().getBody());
+        resume.put("educations", getEducations().getBody());
+        resume.put("certifications", getCertifications().getBody());
+        return ResponseEntity.ok(resume);
+    }
+
     @PostMapping("/contact")
     public ResponseEntity<Map<String, Object>> submitContact(@Valid @RequestBody ContactRequest request) {
         String sql = "INSERT INTO contact_messages (name, email, subject, message) VALUES (?, ?, ?, ?)";

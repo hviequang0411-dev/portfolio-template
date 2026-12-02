@@ -1,4 +1,4 @@
-import type { Project, Skill, Experience, EducationItem, Certification } from '../types';
+import type { Project, Skill, Experience, EducationItem, Certification, TimelineItem } from '../types';
 
 export const FALLBACK_PROJECTS: Project[] = [
   {
@@ -286,5 +286,53 @@ export const FALLBACK_CERTIFICATIONS: Certification[] = [
     issuer: 'IIG Vietnam Testing (Target Goal)',
     date: 'Upcoming (Q3 2026)',
     status: 'upcoming',
+  },
+];
+
+export const FALLBACK_TIMELINE: TimelineItem[] = [
+  {
+    id: '1',
+    title: 'Software Engineering Major',
+    subtitle: 'Final-Year University Student',
+    date: '2022 - Present',
+    description:
+      'Acquired strong foundational knowledge in Software Architecture, Data Structures & Algorithms, Object-Oriented Programming, and Database Management Systems. Maintaining a strong academic track record.',
+    type: 'edu',
+  },
+  {
+    id: '2',
+    title: 'Deep Dive into Java Core',
+    subtitle: 'OOP, Collections, Stream API',
+    date: 'Late 2023',
+    description:
+      'Mastered Core Java fundamentals, concurrency control, advanced memory management, Stream APIs, and Exception Handling, cementing a strong backend-first programming mindset.',
+    type: 'tech',
+  },
+  {
+    id: '3',
+    title: 'Spring Boot Ecosystem',
+    subtitle: 'Restful API & Microservices',
+    date: 'Mid 2024',
+    description:
+      'Learned to build enterprise-ready REST APIs. Gained expertise in Spring Data JPA/Hibernate, database schema migrations, JWT authorization protocols, and dependency injections.',
+    type: 'tech',
+  },
+  {
+    id: '4',
+    title: 'Modern Frontend with React',
+    subtitle: 'React, TypeScript, Styling',
+    date: 'Late 2024',
+    description:
+      'Expanded full-stack skills by building SPA UI. Learned state management (Context, Redux), React Router routing, custom hooks, and utility-first styling with TailwindCSS.',
+    type: 'tech',
+  },
+  {
+    id: '5',
+    title: 'Internship & Fresher Pursuit',
+    subtitle: 'Java Backend / Full Stack Developer',
+    date: '2026',
+    description:
+      'Actively searching for an internship or fresher role in backend development or full-stack software engineering to contribute to real-world applications and learn clean coding standards in production.',
+    type: 'goal',
   },
 ];

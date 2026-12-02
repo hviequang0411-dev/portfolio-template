@@ -1,10 +1,11 @@
-import type { Project, Skill, Experience, EducationItem, Certification } from '../types';
+import type { Project, Skill, Experience, EducationItem, Certification, TimelineItem } from '../types';
 import {
   FALLBACK_PROJECTS,
   FALLBACK_SKILLS,
   FALLBACK_EXPERIENCES,
   FALLBACK_EDUCATIONS,
   FALLBACK_CERTIFICATIONS,
+  FALLBACK_TIMELINE,
 } from '../data/portfolioFallbackData';
 
 export type DataSource = 'mysql' | 'fallback';
@@ -106,6 +107,54 @@ export async function getCertifications(): Promise<{ data: Certification[]; sour
     return { data: FALLBACK_CERTIFICATIONS, source: 'fallback' };
   } catch {
     return { data: FALLBACK_CERTIFICATIONS, source: 'fallback' };
+  }
+}
+
+export async function getTimeline(): Promise<{ data: TimelineItem[]; source: DataSource }> {
+  try {
+    const data = await fetchWithTimeout<TimelineItem[]>(`${API_BASE_URL}/timeline`);
+    if (Array.isArray(data) && data.length > 0) {
+      return { data, source: 'mysql' };
+    }
+    return { data: FALLBACK_TIMELINE, source: 'fallback' };
+  } catch {
+    return { data: FALLBACK_TIMELINE, source: 'fallback' };
+  }
+}
+
+export interface ResumeData {
+  projects: Project[];
+  skills: Skill[];
+  experiences: Experience[];
+  educations: EducationItem[];
+  certifications: Certification[];
+}
+
+export async function getResumeData(): Promise<{ data: ResumeData; source: DataSource }> {
+  const fallback: ResumeData = {
+    projects: FALLBACK_PROJECTS,
+    skills: FALLBACK_SKILLS,
+    experiences: FALLBACK_EXPERIENCES,
+    educations: FALLBACK_EDUCATIONS,
+    certifications: FALLBACK_CERTIFICATIONS,
+  };
+  try {
+    const data = await fetchWithTimeout<ResumeData>(`${API_BASE_URL}/resume`);
+    if (data && Array.isArray(data.projects) && data.projects.length > 0) {
+      return {
+        data: {
+          projects: data.projects,
+          skills: Array.isArray(data.skills) && data.skills.length > 0 ? data.skills : FALLBACK_SKILLS,
+          experiences: Array.isArray(data.experiences) && data.experiences.length > 0 ? data.experiences : FALLBACK_EXPERIENCES,
+          educations: Array.isArray(data.educations) && data.educations.length > 0 ? data.educations : FALLBACK_EDUCATIONS,
+          certifications: Array.isArray(data.certifications) && data.certifications.length > 0 ? data.certifications : FALLBACK_CERTIFICATIONS,
+        },
+        source: 'mysql',
+      };
+    }
+    return { data: fallback, source: 'fallback' };
+  } catch {
+    return { data: fallback, source: 'fallback' };
   }
 }
 

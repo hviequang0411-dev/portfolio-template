@@ -1,61 +1,40 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Timeline } from '../components/Timeline';
+import { DatabaseStatusBadge } from '../components/DatabaseStatusBadge';
+import { FALLBACK_TIMELINE } from '../data/portfolioFallbackData';
+import { getTimeline, type DataSource } from '../services/portfolioApi';
 import type { TimelineItem } from '../types';
 import { BookOpen, Target, Sparkles, Award } from 'lucide-react';
 import { motion } from 'framer-motion';
 
 
 export const About: React.FC = () => {
-  const timelineItems: TimelineItem[] = [
-    {
-      id: '1',
-      title: 'Software Engineering Major',
-      subtitle: 'Final-Year University Student',
-      date: '2022 - Present',
-      description: 'Acquired strong foundational knowledge in Software Architecture, Data Structures & Algorithms, Object-Oriented Programming, and Database Management Systems. Maintaining a strong academic track record.',
-      type: 'edu',
-    },
-    {
-      id: '2',
-      title: 'Deep Dive into Java Core',
-      subtitle: 'OOP, Collections, Stream API',
-      date: 'Late 2023',
-      description: 'Mastered Core Java fundamentals, concurrency control, advanced memory management, Stream APIs, and Exception Handling, cementing a strong backend-first programming mindset.',
-      type: 'tech',
-    },
-    {
-      id: '3',
-      title: 'Spring Boot Ecosystem',
-      subtitle: 'Restful API & Microservices',
-      date: 'Mid 2024',
-      description: 'Learned to build enterprise-ready REST APIs. Gained expertise in Spring Data JPA/Hibernate, database schema migrations, JWT authorization protocols, and dependency injections.',
-      type: 'tech',
-    },
-    {
-      id: '4',
-      title: 'Modern Frontend with React',
-      subtitle: 'React, TypeScript, Styling',
-      date: 'Late 2024',
-      description: 'Expanded full-stack skills by building SPA UI. Learned state management (Context, Redux), React Router routing, custom hooks, and utility-first styling with TailwindCSS.',
-      type: 'tech',
-    },
-    {
-      id: '5',
-      title: 'Internship & Fresher Pursuit',
-      subtitle: 'Java Backend / Full Stack Developer',
-      date: '2026',
-      description: 'Actively searching for an internship or fresher role in backend development or full-stack software engineering to contribute to real-world applications and learn clean coding standards in production.',
-      type: 'goal',
-    },
-  ];
+  const [timelineItems, setTimelineItems] = useState<TimelineItem[]>(FALLBACK_TIMELINE);
+  const [dataSource, setDataSource] = useState<DataSource>('fallback');
+
+  useEffect(() => {
+    let mounted = true;
+    getTimeline().then(({ data, source }) => {
+      if (mounted) {
+        setTimelineItems(data);
+        setDataSource(source);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 space-y-20">
       {/* Intro Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3">
-        <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
-          Background & Focus
-        </span>
+        <div className="flex flex-col items-center gap-2">
+          <DatabaseStatusBadge source={dataSource} />
+          <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
+            Background & Focus
+          </span>
+        </div>
         <motion.h1
           initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}

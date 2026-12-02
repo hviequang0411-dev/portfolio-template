@@ -79,6 +79,17 @@ CREATE TABLE IF NOT EXISTS contact_messages (
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 7. Timeline Items Table (About Page Roadmap)
+CREATE TABLE IF NOT EXISTS timeline_items (
+  id VARCHAR(64) PRIMARY KEY,
+  title VARCHAR(255) NOT NULL,
+  subtitle VARCHAR(255) NOT NULL,
+  period_date VARCHAR(100) NOT NULL,
+  description TEXT NOT NULL,
+  type VARCHAR(32) NOT NULL DEFAULT 'tech',
+  display_order INT NOT NULL DEFAULT 0
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ==========================================
 -- SEED DATA
 -- ==========================================
@@ -232,3 +243,11 @@ INSERT INTO certifications (id, title, issuer, issue_date, credential_url, statu
 ('spring-boot', 'Spring Framework & Spring Boot Developer', 'Baeldung Enterprise Academy', 'Jul 2024', 'https://baeldung.com/certificate/placeholder-spring', 'active', 2),
 ('sql', 'SQL (Advanced) Certification', 'HackerRank Testing Center', 'Apr 2024', 'https://hackerrank.com/certificates/placeholder-sql', 'active', 3),
 ('toeic', 'TOEIC Listening & Reading Standard Test', 'IIG Vietnam Testing (Target Goal)', 'Upcoming (Q3 2026)', NULL, 'upcoming', 4);
+
+DELETE FROM timeline_items;
+INSERT INTO timeline_items (id, title, subtitle, period_date, description, type, display_order) VALUES
+('1', 'Software Engineering Major', 'Final-Year University Student', '2022 - Present', 'Acquired strong foundational knowledge in Software Architecture, Data Structures & Algorithms, Object-Oriented Programming, and Database Management Systems. Maintaining a strong academic track record.', 'edu', 1),
+('2', 'Deep Dive into Java Core', 'OOP, Collections, Stream API', 'Late 2023', 'Mastered Core Java fundamentals, concurrency control, advanced memory management, Stream APIs, and Exception Handling, cementing a strong backend-first programming mindset.', 'tech', 2),
+('3', 'Spring Boot Ecosystem', 'Restful API & Microservices', 'Mid 2024', 'Learned to build enterprise-ready REST APIs. Gained expertise in Spring Data JPA/Hibernate, database schema migrations, JWT authorization protocols, and dependency injections.', 'tech', 3),
+('4', 'Modern Frontend with React', 'React, TypeScript, Styling', 'Late 2024', 'Expanded full-stack skills by building SPA UI. Learned state management (Context, Redux), React Router routing, custom hooks, and utility-first styling with TailwindCSS.', 'tech', 4),
+('5', 'Internship & Fresher Pursuit', 'Java Backend / Full Stack Developer', '2026', 'Actively searching for an internship or fresher role in backend development or full-stack software engineering to contribute to real-world applications and learn clean coding standards in production.', 'goal', 5);
