@@ -10,9 +10,20 @@ import {
 
 export type DataSource = 'mysql' | 'fallback';
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api';
+const RAW_API_BASE = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api').trim();
+export const API_ENDPOINT = RAW_API_BASE.replace(/\/+$/, '');
+export const IS_REMOTE_API =
+  !API_ENDPOINT.includes('localhost') && !API_ENDPOINT.includes('127.0.0.1');
 
-async function fetchWithTimeout<T>(url: string, options: RequestInit = {}, timeoutMs = 2000): Promise<T> {
+// Free cloud VMs (e.g. Render Free) may need up to ~30s on cold start; keep local dev fast.
+const DEFAULT_TIMEOUT_MS = IS_REMOTE_API ? 35000 : 2500;
+const HEALTH_TIMEOUT_MS = IS_REMOTE_API ? 35000 : 2000;
+
+async function fetchWithTimeout<T>(
+  url: string,
+  options: RequestInit = {},
+  timeoutMs = DEFAULT_TIMEOUT_MS
+): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
@@ -36,7 +47,11 @@ async function fetchWithTimeout<T>(url: string, options: RequestInit = {}, timeo
 export async function checkDatabaseHealth(): Promise<{ connected: boolean; database: string; latencyMs?: number }> {
   const started = performance.now();
   try {
-    const res = await fetchWithTimeout<{ status: string; database: string }>(`${API_BASE_URL}/health`, {}, 1800);
+    const res = await fetchWithTimeout<{ status: string; database: string }>(
+      `${API_ENDPOINT}/health`,
+      {},
+      HEALTH_TIMEOUT_MS
+    );
     const latencyMs = Math.round(performance.now() - started);
     return {
       connected: res.status === 'UP',
@@ -46,14 +61,14 @@ export async function checkDatabaseHealth(): Promise<{ connected: boolean; datab
   } catch {
     return {
       connected: false,
-      database: 'MySQL 8.0 (Offline Fallback)',
+      database: IS_REMOTE_API ? 'MySQL 8.0 Cloud (Waking / Offline)' : 'MySQL 8.0 (Offline Fallback)',
     };
   }
 }
 
 export async function getProjects(): Promise<{ data: Project[]; source: DataSource }> {
   try {
-    const data = await fetchWithTimeout<Project[]>(`${API_BASE_URL}/projects`);
+    const data = await fetchWithTimeout<Project[]>(`${API_ENDPOINT}/projects`);
     if (Array.isArray(data) && data.length > 0) {
       return { data, source: 'mysql' };
     }
@@ -65,7 +80,7 @@ export async function getProjects(): Promise<{ data: Project[]; source: DataSour
 
 export async function getSkills(): Promise<{ data: Skill[]; source: DataSource }> {
   try {
-    const data = await fetchWithTimeout<Skill[]>(`${API_BASE_URL}/skills`);
+    const data = await fetchWithTimeout<Skill[]>(`${API_ENDPOINT}/skills`);
     if (Array.isArray(data) && data.length > 0) {
       return { data, source: 'mysql' };
     }
@@ -82,8 +97,8 @@ export async function getExperiences(): Promise<{
 }> {
   try {
     const [experiences, educations] = await Promise.all([
-      fetchWithTimeout<Experience[]>(`${API_BASE_URL}/experiences`),
-      fetchWithTimeout<EducationItem[]>(`${API_BASE_URL}/educations`),
+      fetchWithTimeout<Experience[]>(`${API_ENDPOINT}/experiences`),
+      fetchWithTimeout<EducationItem[]>(`${API_ENDPOINT}/educations`),
     ]);
     if (Array.isArray(experiences) && experiences.length > 0) {
       return {
@@ -100,7 +115,7 @@ export async function getExperiences(): Promise<{
 
 export async function getCertifications(): Promise<{ data: Certification[]; source: DataSource }> {
   try {
-    const data = await fetchWithTimeout<Certification[]>(`${API_BASE_URL}/certifications`);
+    const data = await fetchWithTimeout<Certification[]>(`${API_ENDPOINT}/certifications`);
     if (Array.isArray(data) && data.length > 0) {
       return { data, source: 'mysql' };
     }
@@ -112,7 +127,7 @@ export async function getCertifications(): Promise<{ data: Certification[]; sour
 
 export async function getTimeline(): Promise<{ data: TimelineItem[]; source: DataSource }> {
   try {
-    const data = await fetchWithTimeout<TimelineItem[]>(`${API_BASE_URL}/timeline`);
+    const data = await fetchWithTimeout<TimelineItem[]>(`${API_ENDPOINT}/timeline`);
     if (Array.isArray(data) && data.length > 0) {
       return { data, source: 'mysql' };
     }
@@ -139,7 +154,7 @@ export async function getResumeData(): Promise<{ data: ResumeData; source: DataS
     certifications: FALLBACK_CERTIFICATIONS,
   };
   try {
-    const data = await fetchWithTimeout<ResumeData>(`${API_BASE_URL}/resume`);
+    const data = await fetchWithTimeout<ResumeData>(`${API_ENDPOINT}/resume`);
     if (data && Array.isArray(data.projects) && data.projects.length > 0) {
       return {
         data: {
@@ -165,10 +180,14 @@ export async function sendContactMessage(payload: {
   message: string;
 }): Promise<{ ok: boolean; source: DataSource }> {
   try {
-    await fetchWithTimeout<{ status: string }>(`${API_BASE_URL}/contact`, {
-      method: 'POST',
-      body: JSON.stringify(payload),
-    }, 3000);
+    await fetchWithTimeout<{ status: string }>(
+      `${API_ENDPOINT}/contact`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      DEFAULT_TIMEOUT_MS
+    );
     return { ok: true, source: 'mysql' };
   } catch {
     return { ok: true, source: 'fallback' };

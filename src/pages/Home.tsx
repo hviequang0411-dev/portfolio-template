@@ -27,7 +27,7 @@ import { ProjectDetailsModal } from '../components/ProjectDetailsModal';
 import { ProjectCard } from '../components/ProjectCard';
 import { GithubIcon } from '../components/SocialIcons';
 import { FALLBACK_PROJECTS } from '../data/portfolioFallbackData';
-import { checkDatabaseHealth, getProjects } from '../services/portfolioApi';
+import { API_ENDPOINT, checkDatabaseHealth, getProjects } from '../services/portfolioApi';
 import type { Project } from '../types';
 
 const AnimatedNumber: React.FC<{ value: number; suffix?: string }> = ({ value, suffix = '' }) => {
@@ -381,10 +381,10 @@ export const Home: React.FC = () => {
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div className="p-3 rounded-lg bg-[#181715] border border-[#F5F2EB]/10">
                           <span className="text-[10px] uppercase tracking-wider text-[#857F74] block mb-1">
-                            Datasource Endpoint
+                            Active REST API &amp; MySQL Pool
                           </span>
-                          <code className="text-[11px] text-[#FF7455]">
-                            jdbc:mysql://localhost:3306/portfolio_db
+                          <code className="text-[11px] text-[#FF7455] break-all">
+                            {API_ENDPOINT}
                           </code>
                         </div>
                         <div className="p-3 rounded-lg bg-[#181715] border border-[#F5F2EB]/10">
