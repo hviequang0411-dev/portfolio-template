@@ -49,12 +49,12 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ projec
         role="dialog"
         aria-modal="true"
         aria-labelledby="case-study-title"
-        className="fixed inset-0 z-50 overflow-y-auto bg-black/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+        className="fixed inset-0 z-50 overflow-y-auto bg-[#020C1B]/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
       >
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0 }}
+          exit={{ opacity: 0 }}
           className="fixed inset-0"
           onClick={onClose}
         />
@@ -64,49 +64,45 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ projec
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={prefersReducedMotion ? { opacity: 0 } : { scale: 0.97, opacity: 0, y: 12 }}
           transition={{ duration: prefersReducedMotion ? 0 : 0.22 }}
-          className="relative z-10 w-full max-w-4xl bg-[#F6F3EC] dark:bg-[#181715] border border-[#171614]/15 dark:border-[#F5F2EB]/15 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+          className="relative z-10 w-full max-w-4xl bg-white dark:bg-[#112240] border border-slate-200 dark:border-[#233554] rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
         >
-          {/* Editorial Top Bar */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-[#171614]/10 dark:border-[#F5F2EB]/10 bg-[#EFECE4] dark:bg-[#141311]">
+          {/* Header Bar */}
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-[#233554] bg-slate-50 dark:bg-[#0A192F]">
             <div className="flex items-center gap-2.5">
-              <span className="p-1.5 rounded-lg bg-[#FF5A36]/15 text-[#FF5A36] border border-[#FF5A36]/30">
+              <span className="p-1.5 rounded bg-[#0D9488]/10 dark:bg-[#64FFDA]/10 text-[#0D9488] dark:text-[#64FFDA] border border-[#0D9488]/25 dark:border-[#64FFDA]/25">
                 <Workflow className="h-4 w-4" />
               </span>
-              <div>
-                <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#FF5A36] font-semibold block">
-                  CASE STUDY // VẤN ĐỀ → TÔI ĐÃ LÀM GÌ → KẾT QUẢ
-                </span>
-              </div>
+              <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[#0D9488] dark:text-[#64FFDA] font-semibold">
+                Case Study // Problem → Architecture → Outcome
+              </span>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg text-[#767167] dark:text-[#B8B2A6] hover:text-[#171614] dark:hover:text-[#F5F2EB] hover:bg-[#171614]/10 dark:hover:bg-[#F5F2EB]/10 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-[#8892B0] hover:text-[#0A192F] dark:hover:text-[#E6F1FF] hover:bg-slate-200/70 dark:hover:bg-[#1D3461] transition-colors cursor-pointer"
               aria-label="Close case study dialog"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
 
-          {/* Scrollable Case Study Content */}
-          <div className="overflow-y-auto p-6 sm:p-8 space-y-8 text-[#171614] dark:text-[#F5F2EB]">
-            {/* Title & Overview */}
-            <div className="space-y-3">
+          {/* Scrollable Body */}
+          <div className="overflow-y-auto p-6 sm:p-8 space-y-7 text-[#1E293B] dark:text-[#CCD6F6]">
+            <div className="space-y-2.5">
               <h2
                 id="case-study-title"
-                className="text-2xl sm:text-3xl font-bold font-heading tracking-tight"
+                className="text-2xl sm:text-3xl font-bold font-heading tracking-tight text-[#0A192F] dark:text-[#E6F1FF]"
               >
                 {project.title}
               </h2>
-              <p className="text-sm sm:text-base text-[#4A4740] dark:text-[#B8B2A6] leading-relaxed">
+              <p className="text-sm sm:text-base text-[#475569] dark:text-[#A8B2D1] leading-relaxed">
                 {project.longDescription || project.description}
               </p>
             </div>
 
-            {/* Real Visual Preview Banner */}
             {previewImage && (
-              <div className="rounded-xl overflow-hidden border border-[#171614]/12 dark:border-[#F5F2EB]/12 bg-[#121210] aspect-[16/9]">
+              <div className="rounded-lg overflow-hidden border border-slate-200 dark:border-[#233554] bg-[#0A192F] aspect-[16/9]">
                 <img
                   src={previewImage}
                   alt={project.title}
@@ -115,22 +111,20 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ projec
               </div>
             )}
 
-            {/* ==============================================================
-                STAGE 1 // VẤN ĐỀ (THE ENGINEERING PROBLEM)
-                ============================================================== */}
+            {/* Stage 1: Problem */}
             {arch && (
-              <div className="p-5 sm:p-6 rounded-xl bg-[#FFFFFF] dark:bg-[#141311] border border-[#171614]/10 dark:border-[#F5F2EB]/10 space-y-3">
-                <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#FF5A36]">
+              <div className="p-5 sm:p-6 rounded-lg bg-slate-50 dark:bg-[#0A192F] border border-slate-200 dark:border-[#233554] space-y-3">
+                <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#64FFDA]">
                   <ShieldAlert className="h-4 w-4" />
-                  <span>01 // Vấn đề cần giải quyết (The Engineering Problem)</span>
+                  <span>01. The Engineering Problem</span>
                 </div>
                 <ul className="space-y-2.5">
                   {arch.challenges.map((c, i) => (
                     <li
                       key={i}
-                      className="text-xs sm:text-sm text-[#171614] dark:text-[#EAE5DA] flex items-start gap-2.5 leading-relaxed"
+                      className="text-xs sm:text-sm text-[#334155] dark:text-[#CCD6F6] flex items-start gap-2.5 leading-relaxed"
                     >
-                      <span className="text-[#FF5A36] font-mono font-bold shrink-0">
+                      <span className="text-[#0D9488] dark:text-[#64FFDA] font-mono font-bold shrink-0">
                         0{i + 1}.
                       </span>
                       <span>{c}</span>
@@ -140,56 +134,53 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ projec
               </div>
             )}
 
-            {/* ==============================================================
-                STAGE 2 // TÔI ĐÃ LÀM GÌ (WHAT I DIRECTLY BUILT & ARCHITECTURE)
-                ============================================================== */}
+            {/* Stage 2: Architecture & Database */}
             {arch && (
               <div className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141311] border border-[#171614]/10 dark:border-[#F5F2EB]/10 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#FF5A36]">
+                  <div className="p-5 rounded-lg bg-slate-50 dark:bg-[#0A192F] border border-slate-200 dark:border-[#233554] space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#64FFDA]">
                       <Cpu className="h-4 w-4" />
-                      <span>02A // Kiến trúc hệ thống tôi xây dựng</span>
+                      <span>02A. System Architecture</span>
                     </div>
-                    <p className="text-xs sm:text-sm text-[#4A4740] dark:text-[#B8B2A6] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#475569] dark:text-[#A8B2D1] leading-relaxed">
                       {arch.architectureType}
                     </p>
                   </div>
 
-                  <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#141311] border border-[#171614]/10 dark:border-[#F5F2EB]/10 space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#FF5A36]">
+                  <div className="p-5 rounded-lg bg-slate-50 dark:bg-[#0A192F] border border-slate-200 dark:border-[#233554] space-y-2">
+                    <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#64FFDA]">
                       <Database className="h-4 w-4" />
-                      <span>02B // Thiết kế &amp; Tối ưu Cơ sở dữ liệu</span>
+                      <span>02B. Database Design &amp; Indexing</span>
                     </div>
-                    <p className="text-xs sm:text-sm text-[#4A4740] dark:text-[#B8B2A6] leading-relaxed">
+                    <p className="text-xs sm:text-sm text-[#475569] dark:text-[#A8B2D1] leading-relaxed">
                       {arch.databaseDesign}
                     </p>
                   </div>
                 </div>
 
-                {/* Step-by-Step Execution Flow */}
                 {arch.workflow && arch.workflow.length > 0 && (
-                  <div className="p-5 sm:p-6 rounded-xl bg-[#FFFFFF] dark:bg-[#141311] border border-[#171614]/10 dark:border-[#F5F2EB]/10 space-y-4">
-                    <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#171614] dark:text-[#F5F2EB]">
-                      <Layers className="h-4 w-4 text-[#FF5A36]" />
-                      <span>Luồng xử lý Request &amp; Transactional Outbox</span>
+                  <div className="p-5 sm:p-6 rounded-lg bg-slate-50 dark:bg-[#0A192F] border border-slate-200 dark:border-[#233554] space-y-4">
+                    <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0A192F] dark:text-[#E6F1FF]">
+                      <Layers className="h-4 w-4 text-[#0D9488] dark:text-[#64FFDA]" />
+                      <span>Request &amp; Transactional Outbox Execution Flow</span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       {arch.workflow.map((item) => (
                         <div
                           key={item.step}
-                          className="p-3.5 rounded-lg bg-[#F6F3EC] dark:bg-[#181715] border border-[#171614]/10 dark:border-[#F5F2EB]/10 space-y-1"
+                          className="p-3.5 rounded-lg bg-white dark:bg-[#112240] border border-slate-200 dark:border-[#233554] space-y-1"
                         >
                           <div className="flex items-center gap-2">
-                            <span className="px-2 py-0.5 rounded bg-[#FF5A36]/15 text-[#FF5A36] font-mono text-[11px] font-bold">
+                            <span className="px-2 py-0.5 rounded bg-[#0D9488]/10 dark:bg-[#64FFDA]/10 text-[#0D9488] dark:text-[#64FFDA] font-mono text-[11px] font-bold">
                               STEP 0{item.step}
                             </span>
-                            <h4 className="text-xs sm:text-sm font-bold">
+                            <h4 className="text-xs sm:text-sm font-bold text-[#0A192F] dark:text-[#E6F1FF]">
                               {item.title}
                             </h4>
                           </div>
-                          <p className="text-xs text-[#4A4740] dark:text-[#B8B2A6] leading-relaxed">
+                          <p className="text-xs text-[#475569] dark:text-[#8892B0] leading-relaxed">
                             {item.description}
                           </p>
                         </div>
@@ -200,13 +191,11 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ projec
               </div>
             )}
 
-            {/* ==============================================================
-                STAGE 3 // KẾT QUẢ (OUTCOME & MEASURABLE IMPACT)
-                ============================================================== */}
-            <div className="p-5 sm:p-6 rounded-xl bg-[#FFFFFF] dark:bg-[#141311] border border-emerald-500/25 space-y-4">
-              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            {/* Stage 3: Measurable Outcome */}
+            <div className="p-5 sm:p-6 rounded-lg bg-slate-50 dark:bg-[#0A192F] border border-[#0D9488]/30 dark:border-[#64FFDA]/30 space-y-4">
+              <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#0D9488] dark:text-[#64FFDA]">
                 <Lightbulb className="h-4 w-4" />
-                <span>03 // Kết quả đạt được (Outcome &amp; Solutions Delivered)</span>
+                <span>03. Measurable Outcomes &amp; Capabilities</span>
               </div>
 
               {arch && (
@@ -214,26 +203,26 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ projec
                   {arch.solutions.map((s, i) => (
                     <li
                       key={i}
-                      className="text-xs sm:text-sm text-[#171614] dark:text-[#EAE5DA] flex items-start gap-2.5 leading-relaxed"
+                      className="text-xs sm:text-sm text-[#334155] dark:text-[#CCD6F6] flex items-start gap-2.5 leading-relaxed"
                     >
-                      <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
+                      <CheckCircle2 className="h-4 w-4 text-[#0D9488] dark:text-[#64FFDA] shrink-0 mt-0.5" />
                       <span>{s}</span>
                     </li>
                   ))}
                 </ul>
               )}
 
-              <div className="pt-3 border-t border-[#171614]/10 dark:border-[#F5F2EB]/10">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-[#767167] dark:text-[#857F74] block mb-2">
-                  Core Capabilities Shipped
+              <div className="pt-3 border-t border-slate-200 dark:border-[#233554]">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[#64748B] dark:text-[#8892B0] block mb-2">
+                  Core Features Shipped
                 </span>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {project.features.map((feat, idx) => (
                     <div
                       key={idx}
-                      className="text-xs text-[#4A4740] dark:text-[#B8B2A6] flex items-start gap-2"
+                      className="text-xs text-[#475569] dark:text-[#A8B2D1] flex items-start gap-2"
                     >
-                      <span className="text-[#FF5A36] font-bold">•</span>
+                      <span className="text-[#0D9488] dark:text-[#64FFDA]">▹</span>
                       <span>{feat}</span>
                     </div>
                   ))}
@@ -241,13 +230,13 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ projec
               </div>
             </div>
 
-            {/* Tech Stack & Action Links */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#171614]/10 dark:border-[#F5F2EB]/10">
+            {/* Footer */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200 dark:border-[#233554]">
               <div className="flex flex-wrap gap-1.5">
                 {project.techStack.map((tech) => (
                   <span
                     key={tech}
-                    className="text-xs font-mono px-2.5 py-1 rounded-md bg-[#EFECE4] dark:bg-[#141311] text-[#171614] dark:text-[#EAE5DA] border border-[#171614]/12 dark:border-[#F5F2EB]/12"
+                    className="text-xs font-mono px-2.5 py-1 rounded bg-[#0D9488]/10 dark:bg-[#64FFDA]/10 text-[#0D9488] dark:text-[#64FFDA] border border-[#0D9488]/20 dark:border-[#64FFDA]/20"
                   >
                     {tech}
                   </span>
@@ -259,7 +248,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ projec
                   href={project.githubLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#EFECE4] dark:bg-[#141311] hover:border-[#FF5A36] text-[#171614] dark:text-[#F5F2EB] text-xs font-mono font-semibold rounded-xl transition-colors border border-[#171614]/15 dark:border-[#F5F2EB]/15"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 dark:bg-[#0A192F] hover:border-[#0D9488] dark:hover:border-[#64FFDA] text-[#0A192F] dark:text-[#CCD6F6] text-xs font-mono font-semibold rounded transition-colors border border-slate-200 dark:border-[#233554]"
                 >
                   <GithubIcon className="h-4 w-4" />
                   <span>Source Code</span>
@@ -270,7 +259,7 @@ export const ProjectDetailsModal: React.FC<ProjectDetailsModalProps> = ({ projec
                     href={project.liveLink}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/link inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#FF5A36] hover:bg-[#E84825] text-[#F5F2EB] text-xs font-mono font-semibold rounded-xl transition-colors shadow-sm"
+                    className="group/link inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#0D9488] hover:bg-[#0F766E] dark:bg-[#64FFDA] dark:hover:bg-[#52E8C4] text-white dark:text-[#0A192F] text-xs font-mono font-semibold rounded transition-colors"
                   >
                     <span>Open Live Demo</span>
                     <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />

@@ -12,20 +12,26 @@ export const DatabaseStatusBadge: React.FC<DatabaseStatusBadgeProps> = ({ source
 
   return (
     <div
-      className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-semibold border transition-colors ${
+      className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-mono font-medium border transition-colors ${
         isLive
-          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25'
-          : 'bg-zinc-100 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-800'
+          ? 'bg-[#0D9488]/10 dark:bg-[#64FFDA]/10 text-[#0D9488] dark:text-[#64FFDA] border-[#0D9488]/30 dark:border-[#64FFDA]/30'
+          : 'bg-slate-100 dark:bg-[#112240] text-slate-600 dark:text-[#8892B0] border-slate-200 dark:border-[#233554]'
       }`}
       title={
         isLive
-          ? 'Live data queried from Spring Boot 3 + MySQL 8.0 (portfolio_db)'
-          : 'MySQL schema ready — displaying local snapshot while backend API is offline'
+          ? 'Live data queried from Spring Boot 3 + Cloud MySQL 8.0'
+          : 'MySQL schema ready — displaying local snapshot while API is waking or offline'
       }
     >
-      <Database className={`h-3 w-3 ${isLive ? 'text-emerald-500' : 'text-cyan-500'}`} />
-      <span>{label || (isLive ? 'MySQL 8.0 Connected' : 'MySQL Schema Ready • Local Snapshot')}</span>
-      {isLive && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />}
+      <Database
+        className={`h-3 w-3 ${
+          isLive ? 'text-[#0D9488] dark:text-[#64FFDA]' : 'text-slate-400 dark:text-[#8892B0]'
+        }`}
+      />
+      <span>{label || (isLive ? 'MySQL 8.0 Live Connected' : 'MySQL Schema Ready • Snapshot')}</span>
+      {isLive && (
+        <span className="h-1.5 w-1.5 rounded-full bg-[#0D9488] dark:bg-[#64FFDA] animate-pulse" />
+      )}
     </div>
   );
 };

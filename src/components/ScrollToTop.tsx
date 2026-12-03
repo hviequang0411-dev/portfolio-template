@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 
 export const ScrollToTop: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
   const [isVisible, setIsVisible] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
 
@@ -15,11 +16,7 @@ export const ScrollToTop: React.FC = () => {
         setScrollProgress((currentScroll / totalScroll) * 100);
       }
 
-      if (currentScroll > 280) {
-        setIsVisible(true);
-      } else {
-        setIsVisible(false);
-      }
+      setIsVisible(currentScroll > 280);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
@@ -29,11 +26,10 @@ export const ScrollToTop: React.FC = () => {
   const scrollToTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: 'smooth',
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
     });
   };
 
-  // SVG circular progress parameters
   const radius = 18;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (scrollProgress / 100) * circumference;
@@ -42,39 +38,36 @@ export const ScrollToTop: React.FC = () => {
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          initial={{ opacity: 0, scale: 0.6, y: 20 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, scale: 0.7, y: 16 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.6, y: 20 }}
-          transition={{ duration: 0.3, ease: 'easeOut' }}
-          className="fixed bottom-5 sm:bottom-6 right-5 sm:right-6 z-50"
+          exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.7, y: 16 }}
+          transition={{ duration: prefersReducedMotion ? 0 : 0.25, ease: 'easeOut' }}
+          className="fixed bottom-20 sm:bottom-22 right-5 sm:right-6 xl:right-16 z-50"
         >
           <button
             type="button"
             onClick={scrollToTop}
             aria-label="Scroll to top of page"
             title={`Scroll to top (${Math.round(scrollProgress)}%)`}
-            className="relative flex items-center justify-center w-12 h-12 rounded-2xl backdrop-blur-2xl bg-white/80 dark:bg-[#0c0e14]/85 text-zinc-700 dark:text-zinc-200 hover:text-orange-600 dark:hover:text-orange-400 border border-zinc-200/80 dark:border-zinc-800/80 hover:border-orange-500/50 shadow-[0_8px_30px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-orange-500/20 transition-all duration-300 group cursor-pointer active:scale-95"
+            className="relative flex items-center justify-center w-11 h-11 rounded-xl backdrop-blur-xl bg-white/90 dark:bg-[#112240]/90 text-slate-700 dark:text-[#CCD6F6] hover:text-[#0D9488] dark:hover:text-[#64FFDA] border border-slate-200 dark:border-[#233554] hover:border-[#0D9488]/60 dark:hover:border-[#64FFDA]/60 shadow-lg shadow-[#020C1B]/10 dark:shadow-[#020C1B]/60 transition-all duration-200 group cursor-pointer active:scale-95"
           >
-            {/* SVG Circular Scroll Progress Ring */}
             <svg
               className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none p-1"
               viewBox="0 0 44 44"
             >
-              {/* Background Track */}
               <circle
                 cx="22"
                 cy="22"
                 r={radius}
-                className="stroke-zinc-200/60 dark:stroke-zinc-800/60"
+                className="stroke-slate-200 dark:stroke-[#233554]"
                 strokeWidth="2.5"
                 fill="none"
               />
-              {/* Animated Progress Indicator */}
               <circle
                 cx="22"
                 cy="22"
                 r={radius}
-                className="stroke-orange-500 transition-all duration-150"
+                className="stroke-[#0D9488] dark:stroke-[#64FFDA] transition-all duration-150"
                 strokeWidth="2.5"
                 strokeDasharray={circumference}
                 strokeDashoffset={strokeDashoffset}
@@ -82,9 +75,7 @@ export const ScrollToTop: React.FC = () => {
                 fill="none"
               />
             </svg>
-
-            {/* Arrow Icon with Upward Bounce on Hover */}
-            <ArrowUp className="h-4.5 w-4.5 group-hover:-translate-y-1 transition-transform duration-300 relative z-10" />
+            <ArrowUp className="h-4 w-4 group-hover:-translate-y-0.5 transition-transform duration-200 relative z-10" />
           </button>
         </motion.div>
       )}

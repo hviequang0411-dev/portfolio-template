@@ -5,10 +5,10 @@ import { FALLBACK_SKILLS } from '../data/portfolioFallbackData';
 import { getSkills, type DataSource } from '../services/portfolioApi';
 import type { Skill } from '../types';
 import { Code2, Server, Database, Hammer } from 'lucide-react';
-import { motion } from 'framer-motion';
-
+import { motion, useReducedMotion } from 'framer-motion';
 
 export const Skills: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
   const [skillsList, setSkillsList] = useState<Skill[]>(FALLBACK_SKILLS);
   const [dataSource, setDataSource] = useState<DataSource>('fallback');
 
@@ -29,66 +29,50 @@ export const Skills: React.FC = () => {
     {
       id: 'backend',
       title: 'Backend Engineering',
-      icon: <Server className="h-6 w-6 text-emerald-500" />,
-      colorClass: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-500',
-      hoverBorder: 'hover:border-emerald-500/40',
-      description: 'Building secure, high-throughput server architectures, event-driven outbox patterns, and microservices.',
+      icon: <Server className="h-5 w-5" />,
+      description: 'Building secure, high-throughput Spring Boot microservices, event-driven outbox patterns, and stateless REST APIs.',
+    },
+    {
+      id: 'database',
+      title: 'Database & Persistence',
+      icon: <Database className="h-5 w-5" />,
+      description: 'Designing 3NF normalized relational schemas, index optimization, Hibernate ORM tuning, and ACID transaction safety.',
     },
     {
       id: 'frontend',
       title: 'Frontend Development',
-      icon: <Code2 className="h-6 w-6 text-violet-500" />,
-      colorClass: 'bg-violet-500/10 border-violet-500/25 text-violet-500',
-      hoverBorder: 'hover:border-violet-500/40',
-      description: 'Crafting responsive, dynamic web experiences, smooth animations, and type-safe UI components.',
-    },
-    {
-      id: 'database',
-      title: 'Database Technologies',
-      icon: <Database className="h-6 w-6 text-cyan-500" />,
-      colorClass: 'bg-cyan-500/10 border-cyan-500/25 text-cyan-500',
-      hoverBorder: 'hover:border-cyan-500/40',
-      description: 'Structuring normalized relational schemas, index optimization, and reliable transaction boundaries.',
+      icon: <Code2 className="h-5 w-5" />,
+      description: 'Crafting responsive, type-safe single-page interfaces with React 19, TypeScript, and Tailwind CSS v4.',
     },
     {
       id: 'tool',
-      title: 'Tools & DevOps',
-      icon: <Hammer className="h-6 w-6 text-amber-500" />,
-      colorClass: 'bg-amber-500/10 border-amber-500/25 text-amber-500',
-      hoverBorder: 'hover:border-amber-500/40',
-      description: 'Leveraging containerization with Docker, Git workflows, build pipelines, and automated API testing.',
+      title: 'DevOps & Tooling',
+      icon: <Hammer className="h-5 w-5" />,
+      description: 'Standardizing deployments with Docker, Docker Compose, Git branching workflows, Maven, and Postman validation.',
     },
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 space-y-16">
+    <div className="max-w-6xl mx-auto px-4 py-14 sm:px-6 lg:px-8 space-y-12">
       {/* Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="flex flex-col items-center gap-2">
-          <DatabaseStatusBadge source={dataSource} />
-          <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
-            Skills & Proficiencies
-          </span>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 border-b border-slate-200 dark:border-[#233554]">
+        <div className="space-y-3 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0D9488] dark:text-[#64FFDA]">
+              05. Technical Proficiencies
+            </span>
+            <DatabaseStatusBadge source={dataSource} />
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A192F] dark:text-[#E6F1FF] tracking-tight font-heading">
+            Skills &amp; Architecture Stack
+          </h1>
+          <p className="text-sm sm:text-base text-[#475569] dark:text-[#8892B0] leading-relaxed">
+            Comprehensive breakdown of my backend engineering, relational database design, frontend execution, and DevOps capabilities.
+          </p>
         </div>
-        <motion.h1
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-zinc-900 dark:text-white tracking-tight font-heading"
-        >
-          Technical Skills
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-          className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed"
-        >
-          Comprehensive breakdown of my backend architecture, reactive frontend, relational databases, and tooling capabilities.
-        </motion.p>
       </div>
 
-      {/* Grid */}
+      {/* 2x2 Skill Domain Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
         {categories.map((cat, idx) => {
           const categorySkills = skillsList.filter((s) => s.category === cat.id);
@@ -96,35 +80,30 @@ export const Skills: React.FC = () => {
           return (
             <motion.div
               key={cat.id}
-              initial={{ opacity: 0, y: 15 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
-              className={`glass-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between ${cat.hoverBorder}`}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.4, delay: prefersReducedMotion ? 0 : idx * 0.08 }}
+              className="glass-card p-6 sm:p-7 flex flex-col justify-between space-y-6"
             >
-              <div className="space-y-5">
-                {/* Title & Icon */}
-                <div className="flex items-center gap-3.5">
-                  <div className={`p-3 rounded-xl border ${cat.colorClass}`}>
-                    {cat.icon}
-                  </div>
-                  <div>
-                    <h3 className="text-lg sm:text-xl font-bold text-zinc-900 dark:text-white font-heading">
-                      {cat.title}
-                    </h3>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      {cat.description}
-                    </p>
-                  </div>
+              <div className="flex items-start gap-4">
+                <div className="p-3 rounded-lg bg-[#0D9488]/10 dark:bg-[#64FFDA]/10 border border-[#0D9488]/25 dark:border-[#64FFDA]/25 text-[#0D9488] dark:text-[#64FFDA] shrink-0">
+                  {cat.icon}
                 </div>
-
-
-                {/* Progress bars list */}
-                <div className="pt-3">
-                  {categorySkills.map((skill) => (
-                    <SkillBar key={skill.name} skill={skill} />
-                  ))}
+                <div>
+                  <h2 className="text-lg sm:text-xl font-bold text-[#0A192F] dark:text-[#E6F1FF] font-heading">
+                    {cat.title}
+                  </h2>
+                  <p className="text-xs sm:text-sm text-[#475569] dark:text-[#8892B0] mt-1 leading-relaxed">
+                    {cat.description}
+                  </p>
                 </div>
+              </div>
+
+              <div className="pt-2 border-t border-slate-200 dark:border-[#233554]">
+                {categorySkills.map((skill) => (
+                  <SkillBar key={skill.name} skill={skill} />
+                ))}
               </div>
             </motion.div>
           );
@@ -133,4 +112,5 @@ export const Skills: React.FC = () => {
     </div>
   );
 };
+
 export default Skills;

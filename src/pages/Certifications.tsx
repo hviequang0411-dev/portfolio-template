@@ -4,10 +4,10 @@ import { DatabaseStatusBadge } from '../components/DatabaseStatusBadge';
 import { FALLBACK_CERTIFICATIONS } from '../data/portfolioFallbackData';
 import { getCertifications, type DataSource } from '../services/portfolioApi';
 import type { Certification } from '../types';
-import { motion } from 'framer-motion';
-
+import { motion, useReducedMotion } from 'framer-motion';
 
 export const Certifications: React.FC = () => {
+  const prefersReducedMotion = useReducedMotion();
   const [certifications, setCertifications] = useState<Certification[]>(FALLBACK_CERTIFICATIONS);
   const [dataSource, setDataSource] = useState<DataSource>('fallback');
 
@@ -24,132 +24,86 @@ export const Certifications: React.FC = () => {
     };
   }, []);
 
-  const getCertStyling = (id: string) => {
-    switch (id) {
-      case 'java-core':
-        return {
-          box: 'bg-emerald-500/10 border-emerald-500/25 text-emerald-500',
-          issuer: 'text-emerald-600 dark:text-emerald-400',
-          hover: 'hover:border-emerald-500/40',
-          link: 'text-emerald-600 dark:text-emerald-400 hover:text-emerald-500',
-        };
-      case 'spring-boot':
-        return {
-          box: 'bg-amber-500/10 border-amber-500/25 text-amber-500',
-          issuer: 'text-amber-600 dark:text-amber-400',
-          hover: 'hover:border-amber-500/40',
-          link: 'text-amber-600 dark:text-amber-400 hover:text-amber-500',
-        };
-      case 'sql':
-        return {
-          box: 'bg-cyan-500/10 border-cyan-500/25 text-cyan-500',
-          issuer: 'text-cyan-600 dark:text-cyan-400',
-          hover: 'hover:border-cyan-500/40',
-          link: 'text-cyan-600 dark:text-cyan-400 hover:text-cyan-500',
-        };
-      case 'toeic':
-      default:
-        return {
-          box: 'bg-indigo-500/10 border-indigo-500/25 text-indigo-500',
-          issuer: 'text-indigo-600 dark:text-indigo-400',
-          hover: 'hover:border-indigo-500/40',
-          link: 'text-indigo-600 dark:text-indigo-400 hover:text-indigo-500',
-        };
-    }
-  };
-
   return (
-    <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8 space-y-16">
+    <div className="max-w-6xl mx-auto px-4 py-14 sm:px-6 lg:px-8 space-y-12">
       {/* Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-3">
-        <div className="flex flex-col items-center gap-2">
-          <DatabaseStatusBadge source={dataSource} />
-          <span className="text-xs font-mono font-semibold text-orange-600 dark:text-orange-400 uppercase tracking-widest block">
-            Credentials & Training
-          </span>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 border-b border-slate-200 dark:border-[#233554]">
+        <div className="space-y-3 max-w-2xl">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-mono text-xs font-semibold uppercase tracking-widest text-[#0D9488] dark:text-[#64FFDA]">
+              06. Credentials &amp; Training
+            </span>
+            <DatabaseStatusBadge source={dataSource} />
+          </div>
+          <h1 className="text-4xl sm:text-5xl font-extrabold text-[#0A192F] dark:text-[#E6F1FF] tracking-tight font-heading">
+            Certifications
+          </h1>
+          <p className="text-sm sm:text-base text-[#475569] dark:text-[#8892B0] leading-relaxed">
+            Verified technical course completions, SQL engineering assessments, and continuous professional milestones.
+          </p>
         </div>
-        <motion.h1
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-zinc-900 dark:text-white tracking-tight font-heading"
-        >
-          Certifications
-        </motion.h1>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-          className="text-sm sm:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed"
-        >
-          Recognized technical course completions, enterprise skill assessments, and professional development milestones.
-        </motion.p>
       </div>
 
       {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 max-w-4xl mx-auto">
-        {certifications.map((cert, idx) => {
-          const styling = getCertStyling(cert.id);
-
-          return (
-            <motion.div
-              key={cert.id}
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-50px' }}
-              transition={{ duration: 0.5, delay: idx * 0.1 }}
-              whileHover={{ scale: 1.01 }}
-              className={`glass-card rounded-2xl p-6 flex flex-col justify-between min-h-[180px] cursor-default ${styling.hover}`}
-            >
-              <div className="flex gap-4">
-                <div className={`p-3 rounded-xl border h-fit ${styling.box}`}>
-                  <Award className="h-5 w-5" />
-                </div>
-                
-                <div className="space-y-1 max-w-[80%]">
-                  <h3 className="font-bold text-zinc-900 dark:text-white text-base leading-snug font-heading">
-                    {cert.title}
-                  </h3>
-                  <p className={`text-xs sm:text-sm font-semibold ${styling.issuer}`}>
-                    {cert.issuer}
-                  </p>
-                  <p className="text-[11px] text-zinc-400 dark:text-zinc-500 font-mono">
-                    Issued: {cert.date}
-                  </p>
-                </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 max-w-4xl">
+        {certifications.map((cert, idx) => (
+          <motion.div
+            key={cert.id}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.4, delay: prefersReducedMotion ? 0 : idx * 0.08 }}
+            whileHover={prefersReducedMotion ? undefined : { y: -4 }}
+            className="glass-card p-6 flex flex-col justify-between min-h-[190px]"
+          >
+            <div className="flex gap-4">
+              <div className="p-3 rounded-lg bg-[#0D9488]/10 dark:bg-[#64FFDA]/10 border border-[#0D9488]/25 dark:border-[#64FFDA]/25 text-[#0D9488] dark:text-[#64FFDA] h-fit shrink-0">
+                <Award className="h-5 w-5" />
               </div>
 
-              {/* Bottom Row */}
-              <div className="flex justify-between items-center mt-4 pt-3.5 border-t border-zinc-200/60 dark:border-zinc-800/60">
-                {cert.status === 'active' ? (
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                    <CheckCircle className="h-4 w-4" />
-                    <span>Verified Credential</span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-500 dark:text-amber-400">
-                    <Clock className="h-4 w-4" />
-                    <span>Targeted Milestone</span>
-                  </div>
-                )}
-
-                {cert.credentialUrl && (
-                  <a
-                    href={cert.credentialUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`flex items-center gap-1.5 text-xs font-bold transition-colors ${styling.link}`}
-                  >
-                    <span>Verify</span>
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                )}
+              <div className="space-y-1.5">
+                <h2 className="font-bold text-[#0A192F] dark:text-[#E6F1FF] text-base sm:text-lg leading-snug font-heading">
+                  {cert.title}
+                </h2>
+                <p className="text-xs sm:text-sm font-mono font-medium text-[#0D9488] dark:text-[#64FFDA]">
+                  {cert.issuer}
+                </p>
+                <p className="text-xs text-[#64748B] dark:text-[#8892B0] font-mono">
+                  Issued: {cert.date}
+                </p>
               </div>
-            </motion.div>
-          );
-        })}
+            </div>
+
+            <div className="flex justify-between items-center mt-5 pt-4 border-t border-slate-200 dark:border-[#233554]">
+              {cert.status === 'active' ? (
+                <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-[#0D9488] dark:text-[#64FFDA]">
+                  <CheckCircle className="h-4 w-4" />
+                  <span>Verified Credential</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-1.5 text-xs font-mono font-semibold text-amber-600 dark:text-amber-400">
+                  <Clock className="h-4 w-4" />
+                  <span>Targeted Milestone</span>
+                </div>
+              )}
+
+              {cert.credentialUrl && (
+                <a
+                  href={cert.credentialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#0D9488] dark:text-[#64FFDA] hover:underline"
+                >
+                  <span>Verify</span>
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+          </motion.div>
+        ))}
       </div>
     </div>
   );
 };
+
 export default Certifications;
